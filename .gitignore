@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+data/
+static/uploads/
+.legacy/
+.venv/
+.idea/
+dummy_letter.png
+dummy_letter.jpg
+fin letter.png
+fin2letter.png
+sealed_letter*.png
+*.log

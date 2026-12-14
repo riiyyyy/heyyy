@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chamber Gatekeeper — Sealed Access</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-twilight: #140a13;
+            --bg-wine: #24101d;
+            --rose-coral: #ff758f;
+            --rose-blush: #ffc2d1;
+            --champagne: #f2d3a2;
+            --terracotta: #f0a886;
+            --text: #fcf5f7;
+            --muted: #cab3be;
+            --error-text: #ffb4b4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 22px 44px;
+            font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse 72% 55% at 22% 18%, rgba(255, 117, 143, 0.2), transparent 62%),
+                radial-gradient(ellipse 68% 58% at 82% 78%, rgba(168, 85, 132, 0.2), transparent 62%),
+                radial-gradient(ellipse 55% 45% at 50% 48%, rgba(242, 211, 162, 0.08), transparent 68%),
+                linear-gradient(155deg, #120811 0%, var(--bg-wine) 48%, var(--bg-twilight) 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Dreamy twilight bokeh & sparkles backdrop */
+        .ambient-sky {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .bokeh {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.42;
+            animation: drift 16s ease-in-out infinite alternate;
+        }
+
+        .bokeh-1 {
+            width: 300px;
+            height: 300px;
+            top: -60px;
+            left: 8%;
+            background: radial-gradient(circle, rgba(255, 117, 143, 0.32), transparent 70%);
+        }
+
+        .bokeh-2 {
+            width: 360px;
+            height: 360px;
+            bottom: -90px;
+            right: 6%;
+            background: radial-gradient(circle, rgba(242, 211, 162, 0.22), transparent 70%);
+            animation-delay: -5s;
+        }
+
+        .bokeh-3 {
+            width: 240px;
+            height: 240px;
+            top: 42%;
+            left: 55%;
+            background: radial-gradient(circle, rgba(201, 93, 143, 0.24), transparent 70%);
+            animation-delay: -10s;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #ffe6d0;
+            box-shadow: 0 0 10px 2px rgba(255, 206, 218, 0.7);
+            animation: twinkle 4.5s ease-in-out infinite;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate3d(24px, -20px, 0) scale(1.08);
+            }
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.18;
+                transform: scale(0.75);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: scale(1.3);
+            }
+        }
+
+        @keyframes storybookFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Open borderless storybook canvas */
+        .guardian-stage {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 620px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stagger-1 {
+            animation: storybookFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+        }
+
+        .stagger-2 {
+            animation: storybookFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+        }
+
+        .stagger-3 {
+            animation: storybookFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+        }
+
+        .stagger-4 {
+            animation: storybookFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+        }
+
+        .stagger-5 {
+            animation: storybookFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+        }
+
+        .stagger-6 {
+            animation: storybookFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.54s both;
+        }
+
+        .header-row {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--rose-blush);
+            background: rgba(255, 117, 143, 0.12);
+            border: 1px solid rgba(255, 194, 209, 0.24);
+            padding: 6px 14px;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+        }
+
+        .mood-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--champagne);
+            background: rgba(242, 211, 162, 0.09);
+            border: 1px solid rgba(242, 211, 162, 0.26);
+            padding: 6px 13px;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+            transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .audio-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--rose-blush);
+            background: rgba(255, 117, 143, 0.09);
+            border: 1px solid rgba(255, 194, 209, 0.24);
+            padding: 6px 13px;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+        }
+
+        .audio-pill:hover {
+            background: rgba(255, 117, 143, 0.18);
+            border-color: rgba(255, 194, 209, 0.48);
+        }
+
+        .mood-pill.unlocked {
+            color: #fff6ea;
+            background: linear-gradient(135deg, rgba(255, 117, 143, 0.28), rgba(242, 211, 162, 0.22));
+            border-color: rgba(255, 194, 209, 0.62);
+            box-shadow: 0 0 22px rgba(255, 117, 143, 0.32), 0 0 12px rgba(242, 211, 162, 0.2);
+            transform: scale(1.03);
+        }
+
+        .warm-radiance {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0;
+            background:
+                radial-gradient(ellipse 78% 62% at 50% 42%, rgba(255, 148, 178, 0.24), transparent 68%),
+                radial-gradient(ellipse 64% 52% at 50% 65%, rgba(242, 211, 162, 0.16), transparent 72%);
+            transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.chamber-unlocked .warm-radiance {
+            opacity: 1;
+        }
+
+        body.chamber-unlocked .sentinel-dot {
+            background: var(--champagne);
+            box-shadow: 0 0 14px var(--champagne);
+        }
+
+        .guardian-stage {
+            transition: opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1), transform 1.35s cubic-bezier(0.22, 1, 0.36, 1), filter 1.35s ease;
+        }
+
+        body.exiting-to-chamber .guardian-stage {
+            opacity: 0;
+            transform: translateY(-10px) scale(1.018);
+            filter: blur(5px);
+        }
+
+        body.exiting-to-chamber .warm-radiance {
+            opacity: 0.35;
+        }
+
+        .sentinel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--rose-coral);
+            box-shadow: 0 0 10px var(--rose-coral);
+            animation: pulse 2.2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.65;
+                transform: scale(0.9);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.18);
+            }
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: clamp(2.2rem, 5vw, 3.05rem);
+            font-weight: 600;
+            font-style: italic;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+            background: linear-gradient(125deg, #ffffff 12%, #ffd1dc 52%, #f4d6a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 6px 24px rgba(255, 117, 143, 0.22));
+        }
+
+        p.subtitle {
+            margin: 0 0 32px;
+            max-width: 470px;
+            color: var(--muted);
+            font-size: 0.98rem;
+            font-weight: 300;
+            line-height: 1.6;
+            letter-spacing: 0.01em;
+        }
+
+        /* Open borderless dialogue stream */
+        .chat-feed {
+            width: 100%;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 6px 8px 14px;
+            margin-bottom: 26px;
+            text-align: left;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 194, 209, 0.24) transparent;
+            mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
+        }
+
+        .chat-feed::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-feed::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-feed::-webkit-scrollbar-thumb {
+            background: rgba(255, 194, 209, 0.22);
+            border-radius: 999px;
+        }
+
+        .msg-bubble {
+            max-width: 100%;
+            font-size: 1.03rem;
+            line-height: 1.7;
+            animation: fadeSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-bubble.ai {
+            align-self: center;
+            text-align: center;
+            max-width: 560px;
+            padding: 4px 8px;
+            color: #fdf6f8;
+            text-shadow: 0 2px 16px rgba(18, 8, 17, 0.85);
+        }
+
+        .msg-bubble.ai.warn {
+            color: var(--error-text);
+        }
+
+        .msg-bubble.ai.welcome {
+            color: #fff6ea;
+            text-shadow: 0 0 22px rgba(255, 179, 193, 0.38);
+        }
+
+        .msg-bubble.user {
+            align-self: flex-end;
+            max-width: 78%;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(255, 117, 143, 0.16);
+            border: 1px solid rgba(255, 194, 209, 0.26);
+            color: #fff5f8;
+            font-size: 0.9rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .msg-sender {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--champagne);
+            margin-bottom: 5px;
+            opacity: 0.82;
+        }
+
+        .msg-bubble.user .msg-sender {
+            display: none;
+        }
+
+        /* Written-word ink shimmer reveal */
+        .word-token {
+            display: inline;
+            opacity: 0;
+            animation: wordReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .word-token.action-em {
+            font-family: "Playfair Display", Georgia, serif;
+            font-style: italic;
+            color: var(--champagne);
+            font-size: 1.02rem;
+        }
+
+        @keyframes wordReveal {
+            0% {
+                opacity: 0;
+                filter: blur(2.5px);
+                color: var(--champagne);
+            }
+
+            60% {
+                opacity: 0.95;
+                filter: blur(0);
+            }
+
+            100% {
+                opacity: 1;
+                filter: blur(0);
+            }
+        }
+
+        .ink-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            margin-left: 3px;
+            vertical-align: -0.15em;
+            border-radius: 2px;
+            background: linear-gradient(to bottom, var(--champagne), var(--rose-coral));
+            box-shadow: 0 0 8px rgba(242, 211, 162, 0.65);
+            animation: cursorBlink 0.9s ease-in-out infinite;
+        }
+
+        @keyframes cursorBlink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        /* Floating action pills & pill input bar */
+        .choice-area {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .choice-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, opacity 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .pill-rose {
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 179, 193, 0.45);
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff758f 0%, #ff5d7d 100%);
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 8px 22px rgba(255, 117, 143, 0.32), 0 0 18px rgba(255, 93, 125, 0.2);
+        }
+
+        .pill-rose:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(255, 117, 143, 0.45), 0 0 24px rgba(255, 133, 161, 0.32);
+        }
+
+        .pill-terracotta {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(235, 148, 108, 0.38);
+            background: rgba(217, 119, 87, 0.14);
+            color: #ffd5c2;
+            font-size: 0.88rem;
+            font-weight: 500;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+        }
+
+        .pill-terracotta:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: rgba(217, 119, 87, 0.24);
+            border-color: rgba(240, 168, 134, 0.65);
+            box-shadow: 0 10px 24px rgba(217, 119, 87, 0.24);
+        }
+
+        .pill-champagne {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(242, 211, 162, 0.38);
+            background: rgba(242, 211, 162, 0.11);
+            color: #f7e3c0;
+            font-size: 0.88rem;
+            font-weight: 500;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+        }
+
+        .pill-champagne:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: rgba(242, 211, 162, 0.2);
+            border-color: rgba(242, 211, 162, 0.68);
+            box-shadow: 0 10px 24px rgba(242, 211, 162, 0.22);
+        }
+
+        .chat-input-row {
+            width: 100%;
+            max-width: 470px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 7px 6px 20px;
+            border-radius: 999px;
+            background: rgba(25, 13, 24, 0.62);
+            border: 1px solid rgba(255, 194, 209, 0.22);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .chat-input-row:focus-within {
+            border-color: rgba(255, 145, 168, 0.65);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 22px rgba(255, 117, 143, 0.16);
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 2px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .chat-input-row input::placeholder {
+            color: rgba(202, 179, 190, 0.68);
+        }
+
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 194, 209, 0.35);
+            background: linear-gradient(135deg, rgba(255, 117, 143, 0.85), rgba(232, 93, 117, 0.9));
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(255, 117, 143, 0.28);
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            transform: translateY(-1px) scale(1.04);
+            box-shadow: 0 6px 18px rgba(255, 117, 143, 0.42);
+        }
+
+        /* Floating letter upload slot */
+        .upload-zone-wrap {
+            width: 100%;
+            max-width: 440px;
+            margin-top: 10px;
+            animation: storybookFadeUp 0.32s ease;
+        }
+
+        .dropzone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px 18px;
+            border-radius: 24px;
+            border: 1.5px dashed rgba(242, 211, 162, 0.42);
+            background: rgba(28, 14, 26, 0.56);
+            backdrop-filter: blur(12px);
+            cursor: pointer;
+            transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+            margin-bottom: 12px;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--rose-coral);
+            background: rgba(255, 117, 143, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .dropzone-icon {
+            font-size: 1.65rem;
+            margin-bottom: 6px;
+        }
+
+        .dropzone-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .dropzone-hint {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .preview-row {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: rgba(255, 117, 143, 0.12);
+            border: 1px solid rgba(255, 194, 209, 0.26);
+            backdrop-filter: blur(8px);
+            margin-bottom: 12px;
+        }
+
+        .preview-row.visible {
+            display: flex;
+        }
+
+        .preview-thumb {
+            width: 34px;
+            height: 34px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 194, 209, 0.35);
+        }
+
+        .preview-name {
+            font-size: 0.84rem;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            text-align: left;
+        }
+
+        .retry-link {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.84rem;
+            color: var(--champagne);
+            background: rgba(242, 211, 162, 0.08);
+            border: 1px solid rgba(242, 211, 162, 0.26);
+            padding: 8px 16px;
+            border-radius: 999px;
+        }
+
+        .retry-link:hover {
+            background: rgba(242, 211, 162, 0.16);
+            transform: translateY(-1px);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-sky" aria-hidden="true">
+        <div class="bokeh bokeh-1"></div>
+        <div class="bokeh bokeh-2"></div>
+        <div class="bokeh bokeh-3"></div>
+        <span class="sparkle" style="top: 14%; left: 22%; animation-delay: 0s;"></span>
+        <span class="sparkle" style="top: 24%; left: 78%; animation-delay: 1.2s;"></span>
+        <span class="sparkle" style="top: 64%; left: 16%; animation-delay: 2.1s;"></span>
+        <span class="sparkle" style="top: 76%; left: 82%; animation-delay: 0.7s;"></span>
+        <span class="sparkle" style="top: 40%; left: 88%; animation-delay: 3.1s;"></span>
+        <span class="sparkle" style="top: 84%; left: 36%; animation-delay: 1.8s;"></span>
+    </div>
+
+    <div class="warm-radiance" aria-hidden="true"></div>
+
+    <main class="guardian-stage">
+        <div class="header-row stagger-1">
+            <span class="badge"><span class="sentinel-dot"></span>Little Guardian</span>
+            <span id="mood-pill" class="mood-pill">✨ Sealing the Chamber</span>
+            <button type="button" id="btn-audio-toggle" class="audio-pill" aria-pressed="false">🎵 Sound On</button>
+        </div>
+
+        <h1 class="stagger-2">Chamber Gatekeeper</h1>
+        <p class="subtitle stagger-3">Guarding this cozy private space for my creator's one special person.</p>
+
+        <section id="guardian-chat" class="chat-feed stagger-4" aria-live="polite"></section>
+
+        <div id="choice-area" class="choice-area stagger-5" hidden>
+            <div class="choice-buttons">
+                <button type="button" id="btn-yes" class="pill-rose">💌 I have the letter</button>
+                <button type="button" id="btn-no" class="pill-terracotta">🙅 Not me</button>
+                <button type="button" id="btn-upload-toggle" class="pill-champagne">📎 Letter slot</button>
+            </div>
+            <form id="chat-reply-form" class="chat-input-row stagger-6">
+                <input id="chat-reply-input" type="text" placeholder="Say something to the Guardian..."
+                    autocomplete="off">
+                <button type="submit" id="chat-send-btn" class="chat-send-btn" aria-label="Send">&rarr;</button>
+            </form>
+        </div>
+
+        <div id="denied-area" hidden style="text-align: center;">
+            <button type="button" id="btn-reconsider" class="retry-link">Wait... I actually do have the sealed
+                letter</button>
+        </div>
+
+        <div id="upload-zone-wrap" class="upload-zone-wrap" hidden>
+            <label id="letter-dropzone" class="dropzone" for="letter-file">
+                <div class="dropzone-icon">💌</div>
+                <span class="dropzone-title">Drop your sealed letter here</span>
+                <span class="dropzone-hint">or tap to pick a .png, .jpg, or .jpeg image</span>
+            </label>
+            <input id="letter-file" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
+
+            <div id="preview-row" class="preview-row">
+                <img id="preview-thumb" class="preview-thumb" alt="Letter preview">
+                <span id="preview-name" class="preview-name"></span>
+            </div>
+
+            <button type="button" id="verify-btn" class="pill-rose" style="width: 100%; padding: 13px 18px;"
+                disabled>Present Sealed Letter</button>
+        </div>
+    </main>
+
+    <script src="/chamber-audio.js"></script>
+    <script>
+        const INITIAL_GREETING = "*ears perk up, tail swishing curiously* Oh! A visitor— ♥ Welcome to the sealed chamber! Do you happen to carry the sealed letter... or did you just wander in by accident? ✨";
+
+        const chatFeed = document.getElementById("guardian-chat");
+        const moodPill = document.getElementById("mood-pill");
+        const btnAudioToggle = document.getElementById("btn-audio-toggle");
+        const choiceArea = document.getElementById("choice-area");
+        const deniedArea = document.getElementById("denied-area");
+        const uploadWrap = document.getElementById("upload-zone-wrap");
+        const btnYes = document.getElementById("btn-yes");
+        const btnNo = document.getElementById("btn-no");
+        const btnUploadToggle = document.getElementById("btn-upload-toggle");
+        const btnReconsider = document.getElementById("btn-reconsider");
+        const replyForm = document.getElementById("chat-reply-form");
+        const replyInput = document.getElementById("chat-reply-input");
+        const chatSendBtn = document.getElementById("chat-send-btn");
+        const dropzone = document.getElementById("letter-dropzone");
+        const fileInput = document.getElementById("letter-file");
+        const previewRow = document.getElementById("preview-row");
+        const previewThumb = document.getElementById("preview-thumb");
+        const previewName = document.getElementById("preview-name");
+        const verifyBtn = document.getElementById("verify-btn");
+
+        const conversationHistory = [];
+
+        let selectedFile = null;
+        let activeTypeTimer = null;
+        let finishCurrentTyping = null;
+        let currentObjectUrl = null;
+        let isSendingChat = false;
+        let guardianState = "locked";
+
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        function ensureLoginMusic() {
+            if (!window.chamberAudio || guardianState === "unlocked") return;
+            if (window.chamberAudio.currentKey !== "login") {
+                window.chamberAudio.play("login", { crossfade: true, durationMs: 1400 });
+            }
+        }
+
+        function setMood(label) {
+            moodPill.textContent = label;
+        }
+
+        function appendBubble(role, text, extraClass = "") {
+            const bubble = document.createElement("div");
+            bubble.className = `msg-bubble ${role} ${extraClass}`.trim();
+
+            const sender = document.createElement("span");
+            sender.className = "msg-sender";
+            sender.textContent = role === "ai" ? "Little Guardian" : "Visitor";
+
+            const body = document.createElement("span");
+            body.textContent = text;
+
+            bubble.append(sender, body);
+            chatFeed.appendChild(bubble);
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+            return { bubble, body };
+        }
+
+        function parseStorybookTokens(text) {
+            const tokens = [];
+            const segments = String(text || "").split(/(\*[^*]+\*)/g);
+            for (const seg of segments) {
+                if (!seg) continue;
+                const isEm = seg.startsWith("*") && seg.endsWith("*") && seg.length > 2;
+                const cleanSeg = isEm ? seg.slice(1, -1) : seg;
+                const words = cleanSeg.split(/(\s+)/);
+                for (const w of words) {
+                    if (!w) continue;
+                    tokens.push({ text: w, isEm, isSpace: /^\s+$/.test(w) });
+                }
+            }
+            return tokens;
+        }
+
+        function renderAllTokens(body, tokens) {
+            body.replaceChildren();
+            for (const tok of tokens) {
+                if (tok.isSpace) {
+                    body.appendChild(document.createTextNode(tok.text));
+                } else {
+                    const span = document.createElement("span");
+                    span.className = tok.isEm ? "word-token action-em" : "word-token";
+                    span.style.opacity = "1";
+                    span.style.animation = "none";
+                    span.textContent = tok.text;
+                    body.appendChild(span);
+                }
+            }
+        }
+
+        function flushActiveTyping() {
+            if (finishCurrentTyping) {
+                finishCurrentTyping();
+            }
+        }
+
+        function typeAiMessage(text, extraClass = "") {
+            flushActiveTyping();
+            return new Promise((resolve) => {
+                const { body } = appendBubble("ai", "", extraClass);
+                const tokens = parseStorybookTokens(text);
+                const cursor = document.createElement("span");
+                cursor.className = "ink-cursor";
+                body.appendChild(cursor);
+
+                let idx = 0;
+                const finish = () => {
+                    clearTimeout(activeTypeTimer);
+                    activeTypeTimer = null;
+                    finishCurrentTyping = null;
+                    renderAllTokens(body, tokens);
+                    chatFeed.scrollTop = chatFeed.scrollHeight;
+                    resolve();
+                };
+                finishCurrentTyping = finish;
+
+                const step = () => {
+                    if (idx >= tokens.length) {
+                        finish();
+                        return;
+                    }
+                    const tok = tokens[idx++];
+                    if (tok.isSpace) {
+                        body.insertBefore(document.createTextNode(tok.text), cursor);
+                        step();
+                        return;
+                    }
+                    const span = document.createElement("span");
+                    span.className = tok.isEm ? "word-token action-em" : "word-token";
+                    span.textContent = tok.text;
+                    body.insertBefore(span, cursor);
+                    chatFeed.scrollTop = chatFeed.scrollHeight;
+                    activeTypeTimer = setTimeout(step, 38);
+                };
+                step();
+            });
+        }
+
+        function fallbackReplyForInput(userText) {
+            const norm = String(userText || "").toLowerCase();
+            if (/\b(no|nope|not me|don't|dont|wander|stranger)\b/.test(norm)) {
+                return {
+                    mood: "😤 Guarded",
+                    isDenied: true,
+                    text: "*steps squarely in front of the doorway* Then turn back at once! This cozy sanctuary belongs strictly to my creator's one special person—no trespassers allowed."
+                };
+            }
+            if (/\b(yes|have|letter|sealed|carry)\b/.test(norm)) {
+                return {
+                    mood: "💌 Checking",
+                    isDenied: false,
+                    text: "*tilts head intently* Oh! Bold claim—let's see if it's genuine. Drop your sealed letter into the letter slot below so I can read its hidden cipher."
+                };
+            }
+            return {
+                mood: "✨ Watchful",
+                isDenied: false,
+                text: "*watches curiously* Only the bearer of the sealed letter may cross this threshold. Tell me—do you carry it, or did you wander here by chance?"
+            };
+        }
+
+        async function loadInitialGuardianGreeting() {
+            setMood("💭 Awakening...");
+            let greeting = INITIAL_GREETING;
+            let mood = "✨ Sealing the Chamber";
+
+            try {
+                const res = await fetch("/login/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        state: guardianState,
+                        is_initial: true,
+                        message: "Greet the visitor who just arrived at the sealed chamber gate.",
+                        messages: []
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.ok && data.reply) {
+                    greeting = data.reply;
+                    if (data.mood) mood = data.mood;
+                }
+            } catch (err) {
+                // Keep INITIAL_GREETING fallback if offline or request fails
+            }
+
+            conversationHistory.push({ role: "assistant", content: greeting });
+            setMood(mood);
+            await typeAiMessage(greeting);
+            choiceArea.hidden = false;
+        }
+
+        async function askGuardianLlm(userText, moodAfter = "✨ Guarding", options = {}) {
+            if (isSendingChat) return;
+            ensureLoginMusic();
+            isSendingChat = true;
+            replyInput.disabled = true;
+            chatSendBtn.disabled = true;
+            setMood("💭 Listening");
+
+            appendBubble("user", userText);
+            conversationHistory.push({ role: "user", content: userText });
+
+            try {
+                const res = await fetch("/login/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        state: guardianState,
+                        message: userText,
+                        messages: conversationHistory
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok || !data.ok || !data.reply) {
+                    const fb = fallbackReplyForInput(userText);
+                    conversationHistory.push({ role: "assistant", content: fb.text });
+                    setMood(options.moodOverride || fb.mood);
+                    await typeAiMessage(fb.text, options.deny ? "warn" : "");
+                    if (options.deny) deniedArea.hidden = false;
+                    return;
+                }
+
+                conversationHistory.push({ role: "assistant", content: data.reply });
+                setMood(options.moodOverride || data.mood || moodAfter);
+                await typeAiMessage(data.reply, options.deny ? "warn" : "");
+                if (options.deny) deniedArea.hidden = false;
+            } catch (err) {
+                const fb = fallbackReplyForInput(userText);
+                conversationHistory.push({ role: "assistant", content: fb.text });
+                setMood(options.moodOverride || fb.mood);
+                await typeAiMessage(fb.text, options.deny ? "warn" : "");
+                if (options.deny) deniedArea.hidden = false;
+            } finally {
+                isSendingChat = false;
+                replyInput.disabled = false;
+                chatSendBtn.disabled = false;
+                if (!choiceArea.hidden) replyInput.focus();
+            }
+        }
+
+        function openUploadSlot() {
+            ensureLoginMusic();
+            deniedArea.hidden = true;
+            uploadWrap.hidden = false;
+            setMood("💌 Checking");
+            uploadWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function setSelectedFile(file) {
+            if (!file) return;
+            ensureLoginMusic();
+            const lower = file.name.toLowerCase();
+            if (!/\.(png|jpe?g)$/.test(lower)) {
+                setMood("😤 Pouty");
+                typeAiMessage("Hmph! Only .png, .jpg, or .jpeg sealed letters can go in here.", "warn");
+                return;
+            }
+            if (file.size > 15 * 1024 * 1024) {
+                setMood("😤 Pouty");
+                typeAiMessage("Whoa—that sealed letter is way too large (max 15 MB).", "warn");
+                return;
+            }
+            selectedFile = file;
+            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+            currentObjectUrl = URL.createObjectURL(file);
+            previewThumb.src = currentObjectUrl;
+            previewName.textContent = file.name;
+            previewRow.classList.add("visible");
+            verifyBtn.disabled = false;
+            setMood("✨ Ready");
+        }
+
+        async function submitLetter() {
+            if (!selectedFile) return;
+            ensureLoginMusic();
+            flushActiveTyping();
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = "Inspecting Seal...";
+            setMood("🔍 Inspecting");
+            appendBubble("user", `Presents "${selectedFile.name}"`);
+
+            const form = new FormData();
+            form.append("letter_file", selectedFile);
+            form.append("history", JSON.stringify(conversationHistory.slice(-8)));
+
+            try {
+                const res = await fetch("/decode-login", {
+                    method: "POST",
+                    body: form
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok || !data.ok) {
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = "Present Sealed Letter";
+                    setMood("😠 Guarded");
+                    await typeAiMessage(
+                        data.error || "Nope! That seal isn't valid—access stays sealed.",
+                        "warn"
+                    );
+                    return;
+                }
+
+                // Dynamic persona shift: Locked Gatekeeper -> Warm Chamber Guide
+                guardianState = data.state || "unlocked";
+                document.body.classList.add("chamber-unlocked");
+                moodPill.classList.add("unlocked");
+                setMood(data.mood || "Chamber Unlocked ♥");
+                choiceArea.hidden = true;
+                uploadWrap.hidden = true;
+
+                if (window.chamberAudio) {
+                    window.chamberAudio.markChamberHandoff();
+                    window.chamberAudio.fadeOutCurrent(1800);
+                }
+
+                const welcomeText = data.guardian_reply || "The seal is genuine... Welcome home to Our Story ♥";
+                conversationHistory.push({ role: "assistant", content: welcomeText });
+                await typeAiMessage(welcomeText, "welcome");
+
+                // Hold ~2 seconds so she can comfortably read the full welcome message
+                await sleep(2000);
+
+                // Slow cinematic 1.35s cross-fade out into 'Our Story'
+                sessionStorage.setItem("chamber_just_unlocked", "1");
+                document.body.classList.add("exiting-to-chamber");
+                await sleep(1350);
+
+                window.location.replace(data.redirect || "/");
+            } catch (err) {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = "Present Sealed Letter";
+                setMood("⚠️ Glitchy");
+                await typeAiMessage("Something glitched while checking the seal—try presenting the letter again.", "warn");
+            }
+        }
+
+        btnYes.addEventListener("click", async () => {
+            openUploadSlot();
+            await askGuardianLlm("Yes, I have the sealed letter.", "💌 Checking");
+        });
+
+        btnNo.addEventListener("click", async () => {
+            ensureLoginMusic();
+            uploadWrap.hidden = true;
+            choiceArea.hidden = true;
+            await askGuardianLlm("Not me — I don't have the letter.", "😤 Guarded", {
+                deny: true,
+                moodOverride: "😤 Guarded"
+            });
+        });
+
+        btnUploadToggle.addEventListener("click", () => {
+            ensureLoginMusic();
+            uploadWrap.hidden = !uploadWrap.hidden;
+            if (!uploadWrap.hidden) {
+                deniedArea.hidden = true;
+                setMood("💌 Checking");
+            } else {
+                setMood("✨ Sealing the Chamber");
+            }
+        });
+
+        btnReconsider.addEventListener("click", () => {
+            ensureLoginMusic();
+            flushActiveTyping();
+            deniedArea.hidden = true;
+            choiceArea.hidden = false;
+            setMood("✨ Sealing the Chamber");
+        });
+
+        replyForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const text = replyInput.value.trim();
+            if (!text) return;
+            replyInput.value = "";
+            await askGuardianLlm(text);
+        });
+
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files && fileInput.files[0]) {
+                setSelectedFile(fileInput.files[0]);
+            }
+        });
+
+        dropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropzone.classList.add("dragover");
+        });
+        dropzone.addEventListener("dragleave", () => {
+            dropzone.classList.remove("dragover");
+        });
+        dropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropzone.classList.remove("dragover");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                setSelectedFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        verifyBtn.addEventListener("click", submitLetter);
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            if (window.chamberAudio) {
+                window.chamberAudio.bindToggleButton(btnAudioToggle);
+                window.chamberAudio.play("login", { crossfade: false, durationMs: 1200 });
+            }
+            await loadInitialGuardianGreeting();
+        });
+    </script>
+</body>
+
+</html>
