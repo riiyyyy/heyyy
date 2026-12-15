@@ -24,7 +24,7 @@ STATIC_DIR = (BASE_DIR / "static").resolve()
 PRIVATE_UPLOAD_DIR = (BASE_DIR / "data" / "uploads").resolve()
 LEGACY_STATIC_UPLOAD_DIR = (STATIC_DIR / "uploads").resolve()
 
-HOST = os.getenv("HOST", "127.0.0.1")
+HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))
 TRUST_PROXY = os.getenv("TRUST_PROXY", "false").lower() == "true"
 COOKIE_SECURE_ENV = os.getenv("COOKIE_SECURE", "").lower()
